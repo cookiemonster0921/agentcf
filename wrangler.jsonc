@@ -1,0 +1,37 @@
+/**
+ * For more details on how to configure Wrangler, refer to:
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "agentos",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-05-07",
+	// Skill files are bundled as raw markdown text (see src/agentos/markdown.d.ts).
+	"rules": [
+		{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }
+	],
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "AGENT_OS", "class_name": "AgentOSDO" }
+		]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["AgentOSDO"] }
+	]
+	/**
+	 * Environment Variables
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
+	 *
+	 * Set PROXY_TOKEN via `wrangler secret put PROXY_TOKEN` (or .dev.vars locally) to require
+	 * `Authorization: Bearer <token>` / `x-proxy-token: <token>` on all /agentos requests.
+	 * Leave unset to run without auth.
+	 */
+}
